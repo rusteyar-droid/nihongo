@@ -78,6 +78,13 @@
   .ibtn:active{transform:scale(.96)}
   .ibtn.vid{background:#33406a}
   .clip video{width:100%;border-radius:10px;margin-top:8px;background:#000;display:block}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+  .chip{
+    background:#2b3554;border:0;color:var(--txt);font:inherit;font-size:15px;font-weight:700;
+    padding:9px 14px;border-radius:999px;cursor:pointer;min-width:56px;
+  }
+  .chip:active{transform:scale(.95)}
+  .cliplabel{color:var(--muted);font-size:12px;margin:12px 0 6px}
   .allbtn{
     background:var(--accent);color:#1a1400;border:0;font:inherit;font-size:14px;font-weight:700;
     padding:9px 14px;border-radius:10px;cursor:pointer;margin-bottom:10px;
@@ -176,6 +183,13 @@
 <script src="v-ganbatte.js"></script>
 <script src="v-chottomatte.js"></script>
 <script src="v-yabai.js"></script>
+<script src="a-daijoubu.js"></script>
+<script src="a-sugoi.js"></script>
+<script src="a-hontou.js"></script>
+<script src="a-nani.js"></script>
+<script src="a-chottomatte.js"></script>
+<script src="a-ganbatte.js"></script>
+<script src="a-yabai.js"></script>
 <script>
 const $ = (s) => document.querySelector(s);
 let WORDS = [];
@@ -223,7 +237,7 @@ function playClip(c, onEnd){
 function playWord(w){
   const clips = clipsOf(w);
   if(!clips.length) return;
-  playClip(clips[Math.floor(Math.random() * clips.length)]);
+  playClip(clips.find(c => c.audio) || clips[0]);
 }
 
 function renderList(){
@@ -241,8 +255,10 @@ function renderList(){
     if(clips.length > 1){
       html += `<button class="allbtn">▶ اسمع الكل (${clips.length})</button>`;
     }
+    const mainClips = clips.filter(c => !c.char);
+    const charClips = clips.filter(c => c.char);
     html += '<div class="clips">';
-    clips.forEach((c, i) => {
+    mainClips.forEach((c, i) => {
       const label = c.label || (clips.length > 1 ? `صوت ${i + 1}` : 'اسمع الكلمة');
       html += `<div class="clip" data-i="${i}">
         <div class="cliprow">
@@ -253,7 +269,18 @@ function renderList(){
       </div>`;
     });
     html += '</div>';
+    if(charClips.length){
+      html += `<p class="cliplabel">أصوات الشخصيات (${charClips.length})</p><div class="chips">`;
+      charClips.forEach((c, i) => {
+        html += `<button class="chip" data-ci="${i}">▶ ${esc(c.label)}</button>`;
+      });
+      html += '</div>';
+    }
     card.innerHTML = html;
+
+    card.querySelectorAll('.chip').forEach((b) => {
+      b.addEventListener('click', () => playClip(charClips[Number(b.dataset.ci)]));
+    });
 
     const clipEls = card.querySelectorAll('.clip');
     clipEls.forEach((el) => {
