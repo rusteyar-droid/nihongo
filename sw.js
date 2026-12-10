@@ -1,5 +1,5 @@
 /* Service worker: يخزّن كل حاجة عشان التطبيق يفتح من غير نت */
-const VERSION = 'nihongo-v6';
+const VERSION = 'nihongo-v7';
 
 const ASSETS = [
   './',
@@ -14,7 +14,14 @@ const ASSETS = [
   './v-nani.js',
   './v-ganbatte.js',
   './v-chottomatte.js',
-  './v-yabai.js'
+  './v-yabai.js',
+  './a-daijoubu.js',
+  './a-sugoi.js',
+  './a-hontou.js',
+  './a-nani.js',
+  './a-chottomatte.js',
+  './a-ganbatte.js',
+  './a-yabai.js'
 ];
 
 self.addEventListener('install', (e) => {
