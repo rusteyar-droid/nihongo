@@ -9,12 +9,19 @@
       "clips": [
         {
           "label": "صوت الكلمة",
-          "audio": "konnichiwa"
+          "audio": "w_konnichiwa"
         }
       ],
       "kana": [
         "こんにちは"
-      ]
+      ],
+      "key": "konnichiwa",
+      "audio": "w_konnichiwa",
+      "sentence": {
+        "jp": "こんにちは！",
+        "ar": "أهلاً!",
+        "audio": "s_konnichiwa"
+      }
     },
     {
       "jp": "すごい",
@@ -23,7 +30,7 @@
       "clips": [
         {
           "label": "صوت الكلمة",
-          "audio": "sugoi"
+          "audio": "w_sugoi"
         },
         {
           "label": "فيديو الأنمي",
@@ -62,7 +69,14 @@
       ],
       "kana": [
         "すごい"
-      ]
+      ],
+      "key": "sugoi",
+      "audio": "w_sugoi",
+      "sentence": {
+        "jp": "すごい！きれいだね。",
+        "ar": "عظيم! دي حلوة.",
+        "audio": "s_sugoi"
+      }
     },
     {
       "jp": "大丈夫",
@@ -71,7 +85,7 @@
       "clips": [
         {
           "label": "صوت الكلمة",
-          "audio": "daijoubu"
+          "audio": "w_daijoubu"
         },
         {
           "label": "فيديو الأنمي",
@@ -105,7 +119,14 @@
       ],
       "kana": [
         "だいじょうぶ"
-      ]
+      ],
+      "key": "daijoubu",
+      "audio": "w_daijoubu",
+      "sentence": {
+        "jp": "大丈夫？ うん、大丈夫だよ。",
+        "ar": "إنت كويس؟ أيوه أنا كويس.",
+        "audio": "s_daijoubu"
+      }
     },
     {
       "jp": "やばい",
@@ -114,7 +135,7 @@
       "clips": [
         {
           "label": "صوت الكلمة",
-          "audio": "yabai"
+          "audio": "w_yabai"
         },
         {
           "label": "فيديو الأنمي",
@@ -148,7 +169,14 @@
       ],
       "kana": [
         "やばい"
-      ]
+      ],
+      "key": "yabai",
+      "audio": "w_yabai",
+      "sentence": {
+        "jp": "やばい、忘れた！",
+        "ar": "يا ويلي، نسيت!",
+        "audio": "s_yabai"
+      }
     },
     {
       "jp": "本当",
@@ -157,7 +185,7 @@
       "clips": [
         {
           "label": "صوت الكلمة",
-          "audio": "hontou"
+          "audio": "w_hontou"
         },
         {
           "label": "فيديو الأنمي",
@@ -196,7 +224,14 @@
       ],
       "kana": [
         "ほんとう"
-      ]
+      ],
+      "key": "hontou",
+      "audio": "w_hontou",
+      "sentence": {
+        "jp": "本当？ 本当だよ。",
+        "ar": "بجد؟ أيوه بجد.",
+        "audio": "s_hontou"
+      }
     },
     {
       "jp": "何",
@@ -205,7 +240,7 @@
       "clips": [
         {
           "label": "صوت الكلمة",
-          "audio": "nani"
+          "audio": "w_nani"
         },
         {
           "label": "فيديو الأنمي",
@@ -245,7 +280,14 @@
       "kana": [
         "なん",
         "なに"
-      ]
+      ],
+      "key": "nani",
+      "audio": "w_nani",
+      "sentence": {
+        "jp": "何？ 何してるの？",
+        "ar": "إيه؟ بتعمل إيه؟",
+        "audio": "s_nani"
+      }
     },
     {
       "jp": "ちょっと待って",
@@ -254,7 +296,7 @@
       "clips": [
         {
           "label": "صوت الكلمة",
-          "audio": "chottomatte"
+          "audio": "w_chottomatte"
         },
         {
           "label": "فيديو الأنمي",
@@ -293,7 +335,14 @@
       ],
       "kana": [
         "ちょっとまって"
-      ]
+      ],
+      "key": "chottomatte",
+      "audio": "w_chottomatte",
+      "sentence": {
+        "jp": "ちょっと待って！",
+        "ar": "استنى شوية!",
+        "audio": "s_chottomatte"
+      }
     },
     {
       "jp": "頑張って",
@@ -302,7 +351,7 @@
       "clips": [
         {
           "label": "صوت الكلمة",
-          "audio": "ganbatte"
+          "audio": "w_ganbatte"
         },
         {
           "label": "فيديو الأنمي",
@@ -341,7 +390,14 @@
       ],
       "kana": [
         "がんばって"
-      ]
+      ],
+      "key": "ganbatte",
+      "audio": "w_ganbatte",
+      "sentence": {
+        "jp": "頑張って！",
+        "ar": "شد حيلك!",
+        "audio": "s_ganbatte"
+      }
     }
   ]
 }
