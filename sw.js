@@ -1,5 +1,5 @@
 /* Service worker: يخزّن كل حاجة عشان التطبيق يفتح من غير نت */
-const VERSION = 'nihongo-v2';
+const VERSION = 'nihongo-v3';
 
 const ASSETS = [
   './',
@@ -33,21 +33,25 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  // words.json: هات الجديد من النت لو فيه نت، وارجع للكاش لو مفيش
-  if (url.pathname.endsWith('/words.json')) {
+  const isDoc = req.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('/index.html');
+  const isWords = url.pathname.endsWith('/words.json');
+
+  // الصفحة والكلمات: هات الجديد من النت لو فيه نت، وارجع للكاش لو مفيش
+  if (isDoc || isWords) {
+    const key = isWords ? './words.json' : './index.html';
     e.respondWith(
       fetch(req)
         .then((res) => {
           const copy = res.clone();
-          caches.open(VERSION).then((c) => c.put('./words.json', copy));
+          caches.open(VERSION).then((c) => c.put(key, copy));
           return res;
         })
-        .catch(() => caches.match('./words.json'))
+        .catch(() => caches.match(key))
     );
     return;
   }
 
-  // الباقي: من الكاش الأول (سريع + يشتغل أوفلاين)
+  // الأصوات والصور: من الكاش الأول (سريع + يشتغل أوفلاين)
   e.respondWith(
     caches.match(req, { ignoreSearch: true }).then((hit) => {
       if (hit) return hit;
