@@ -132,7 +132,7 @@
     </div>
   </section>
 
-  <footer id="foot">كل الكلمات في ملف <span class="jp">words.json</span> — نضيف كلمات جديدة من غير ما نعيد بناء التطبيق.<br><span id="offlineNote"></span></footer>
+  <footer id="foot">الكلمات في ملف <span class="jp">words.json</span>، والأصوات في <span class="jp">media.js</span>.<br><span id="offlineNote"></span></footer>
 </main>
 
 <script src="media.js"></script>
@@ -141,7 +141,7 @@ const $ = (s) => document.querySelector(s);
 let WORDS = [];
 let audio = new Audio();
 
-/* الأصوات محفوظة في media.js كـ base64 — هنا بنحوّلها لرابط يشتغل أوفلاين */
+/* الأصوات محفوظة في media.js كـ base64 ، هنا بنحوّلها لرابط يشتغل أوفلاين */
 const urlCache = {};
 function mediaUrl(key){
   if(!key) return '';
@@ -256,7 +256,7 @@ function answer(w, btn){
     buttons.forEach(b => {
       if(b.querySelector('.o-jp').textContent === current.jp) b.classList.add('right');
     });
-    $('#fb').textContent = `❌ غلط — الصح: ${current.jp} (${current.ar})`;
+    $('#fb').textContent = `❌ غلط ، الصح: ${current.jp} (${current.ar})`;
     $('#fb').className = 'fb no';
   }
   playWord(current);
@@ -285,6 +285,7 @@ fetch('words.json?v=' + Date.now())
     if(!WORDS.length) throw new Error('empty');
     renderList();
     newQuestion();
+    if(location.hash === '#quiz') show('quiz');
   })
   .catch(err => {
     $('#list').innerHTML = '<div class="err">مش لاقي ملف الكلمات (words.json). جرّب تحديث الصفحة.</div>';
@@ -313,7 +314,7 @@ window.addEventListener('appinstalled', () => { installBtn.hidden = true; });
 if('serviceWorker' in navigator){
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('sw.js').then(() => {
-      $('#offlineNote').textContent = 'اتخزّن على التليفون — يفتح من غير نت.';
+      $('#offlineNote').textContent = 'اتخزّن على التليفون، ويفتح من غير نت.';
     }).catch(() => {});
   });
 }
