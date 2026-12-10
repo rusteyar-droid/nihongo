@@ -132,7 +132,9 @@
     </div>
   </section>
 
-  <footer id="foot">الكلمات في ملف <span class="jp">words.json</span>، والأصوات في <span class="jp">media.js</span>.<br><span id="offlineNote"></span></footer>
+  <footer id="foot">الكلمات في ملف <span class="jp">words.json</span>، والأصوات في <span class="jp">media.js</span>.<br><span id="offlineNote"></span>
+    <div id="installHint" style="margin-top:10px;line-height:1.7">مش لاقي زرار التثبيت؟ افتح اللينك في كروم، وبعدين ⋮ ← «إضافة إلى الشاشة الرئيسية».</div>
+  </footer>
 </main>
 
 <script src="media.js"></script>
@@ -309,7 +311,17 @@ installBtn.addEventListener('click', async () => {
   installBtn.hidden = true;
 });
 
-window.addEventListener('appinstalled', () => { installBtn.hidden = true; });
+window.addEventListener('appinstalled', () => {
+  installBtn.hidden = true;
+  const h = $('#installHint');
+  if(h) h.hidden = true;
+});
+
+// لو التطبيق متثبت خلاص أو الزرار ظاهر، مش محتاجين التنبيه
+if(window.matchMedia('(display-mode: standalone)').matches){
+  const h = $('#installHint');
+  if(h) h.hidden = true;
+}
 
 if('serviceWorker' in navigator){
   window.addEventListener('load', () => {
