@@ -1,0 +1,17 @@
+{
+  "name": "ياباني بالصوت",
+  "short_name": "ياباني",
+  "description": "تعلّم كلمات يابانية بالسمع — صوت كل كلمة، معناها بالعربي، وأسئلة.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f1424",
+  "theme_color": "#0f1424",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ]
+}
