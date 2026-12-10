@@ -26,8 +26,38 @@
           "audio": "sugoi"
         },
         {
-          "label": "فيديو الأنمي (6 مقاطع)",
+          "label": "فيديو الأنمي",
           "video": "v_sugoi"
+        },
+        {
+          "label": "١",
+          "audio": "a_sugoi_1",
+          "char": true
+        },
+        {
+          "label": "٢",
+          "audio": "a_sugoi_2",
+          "char": true
+        },
+        {
+          "label": "٣",
+          "audio": "a_sugoi_3",
+          "char": true
+        },
+        {
+          "label": "٤",
+          "audio": "a_sugoi_4",
+          "char": true
+        },
+        {
+          "label": "٥",
+          "audio": "a_sugoi_5",
+          "char": true
+        },
+        {
+          "label": "٦",
+          "audio": "a_sugoi_6",
+          "char": true
         }
       ],
       "kana": [
@@ -44,8 +74,33 @@
           "audio": "daijoubu"
         },
         {
-          "label": "فيديو الأنمي (5 مقاطع)",
+          "label": "فيديو الأنمي",
           "video": "v_daijoubu"
+        },
+        {
+          "label": "١",
+          "audio": "a_daijoubu_1",
+          "char": true
+        },
+        {
+          "label": "٢",
+          "audio": "a_daijoubu_2",
+          "char": true
+        },
+        {
+          "label": "٣",
+          "audio": "a_daijoubu_3",
+          "char": true
+        },
+        {
+          "label": "٤",
+          "audio": "a_daijoubu_4",
+          "char": true
+        },
+        {
+          "label": "٥",
+          "audio": "a_daijoubu_5",
+          "char": true
         }
       ],
       "kana": [
@@ -62,8 +117,33 @@
           "audio": "yabai"
         },
         {
-          "label": "فيديو الأنمي (5 مقاطع)",
+          "label": "فيديو الأنمي",
           "video": "v_yabai"
+        },
+        {
+          "label": "١",
+          "audio": "a_yabai_1",
+          "char": true
+        },
+        {
+          "label": "٢",
+          "audio": "a_yabai_2",
+          "char": true
+        },
+        {
+          "label": "٣",
+          "audio": "a_yabai_3",
+          "char": true
+        },
+        {
+          "label": "٤",
+          "audio": "a_yabai_4",
+          "char": true
+        },
+        {
+          "label": "٦",
+          "audio": "a_yabai_6",
+          "char": true
         }
       ],
       "kana": [
@@ -80,8 +160,38 @@
           "audio": "hontou"
         },
         {
-          "label": "فيديو الأنمي (6 مقاطع)",
+          "label": "فيديو الأنمي",
           "video": "v_hontou"
+        },
+        {
+          "label": "١",
+          "audio": "a_hontou_1",
+          "char": true
+        },
+        {
+          "label": "٢",
+          "audio": "a_hontou_2",
+          "char": true
+        },
+        {
+          "label": "٣",
+          "audio": "a_hontou_3",
+          "char": true
+        },
+        {
+          "label": "٤",
+          "audio": "a_hontou_4",
+          "char": true
+        },
+        {
+          "label": "٦",
+          "audio": "a_hontou_6",
+          "char": true
+        },
+        {
+          "label": "٧",
+          "audio": "a_hontou_7",
+          "char": true
         }
       ],
       "kana": [
@@ -98,8 +208,38 @@
           "audio": "nani"
         },
         {
-          "label": "فيديو الأنمي (6 مقاطع)",
+          "label": "فيديو الأنمي",
           "video": "v_nani"
+        },
+        {
+          "label": "٢",
+          "audio": "a_nani_2",
+          "char": true
+        },
+        {
+          "label": "٣",
+          "audio": "a_nani_3",
+          "char": true
+        },
+        {
+          "label": "٥",
+          "audio": "a_nani_5",
+          "char": true
+        },
+        {
+          "label": "٧",
+          "audio": "a_nani_7",
+          "char": true
+        },
+        {
+          "label": "٨",
+          "audio": "a_nani_8",
+          "char": true
+        },
+        {
+          "label": "٩",
+          "audio": "a_nani_9",
+          "char": true
         }
       ],
       "kana": [
@@ -117,8 +257,38 @@
           "audio": "chottomatte"
         },
         {
-          "label": "فيديو الأنمي (6 مقاطع)",
+          "label": "فيديو الأنمي",
           "video": "v_chottomatte"
+        },
+        {
+          "label": "١",
+          "audio": "a_chottomatte_1",
+          "char": true
+        },
+        {
+          "label": "٢",
+          "audio": "a_chottomatte_2",
+          "char": true
+        },
+        {
+          "label": "٣",
+          "audio": "a_chottomatte_3",
+          "char": true
+        },
+        {
+          "label": "٤",
+          "audio": "a_chottomatte_4",
+          "char": true
+        },
+        {
+          "label": "٥",
+          "audio": "a_chottomatte_5",
+          "char": true
+        },
+        {
+          "label": "٦",
+          "audio": "a_chottomatte_6",
+          "char": true
         }
       ],
       "kana": [
@@ -135,8 +305,38 @@
           "audio": "ganbatte"
         },
         {
-          "label": "فيديو الأنمي (6 مقاطع)",
+          "label": "فيديو الأنمي",
           "video": "v_ganbatte"
+        },
+        {
+          "label": "٢",
+          "audio": "a_ganbatte_2",
+          "char": true
+        },
+        {
+          "label": "٦",
+          "audio": "a_ganbatte_6",
+          "char": true
+        },
+        {
+          "label": "٨",
+          "audio": "a_ganbatte_8",
+          "char": true
+        },
+        {
+          "label": "٩",
+          "audio": "a_ganbatte_9",
+          "char": true
+        },
+        {
+          "label": "١٠",
+          "audio": "a_ganbatte_10",
+          "char": true
+        },
+        {
+          "label": "١١",
+          "audio": "a_ganbatte_11",
+          "char": true
         }
       ],
       "kana": [
