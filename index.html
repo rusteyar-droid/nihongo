@@ -107,6 +107,13 @@
     font:inherit;font-size:17px;font-weight:700;padding:14px;border-radius:14px;cursor:pointer;
   }
   .next:active{transform:scale(.99)}
+  .mic{
+    width:100%;background:var(--accent);color:#1a1400;border:0;
+    font:inherit;font-size:20px;font-weight:800;padding:18px;border-radius:16px;cursor:pointer;margin-top:6px;
+  }
+  .mic.on{background:var(--bad);color:#fff}
+  .mic:disabled{opacity:.5}
+  .spk-note{color:var(--muted);font-size:12px;margin:12px 0 0}
   footer{text-align:center;color:var(--muted);font-size:12px;padding:8px 14px 0;line-height:1.7}
   .err{background:rgba(255,107,107,.12);border:1px solid var(--bad);color:#ffd7d7;padding:12px;border-radius:12px;font-size:14px}
 </style>
@@ -120,6 +127,7 @@
   <div class="tabs">
     <button class="tab on" id="tabList">الكلمات</button>
     <button class="tab" id="tabQuiz">أسئلة</button>
+    <button class="tab" id="tabSpeak">قولها 🎤</button>
   </div>
 </header>
 
@@ -137,6 +145,19 @@
       <div id="opts"></div>
       <div class="fb" id="fb"></div>
       <button class="next" id="nextBtn" hidden>الكلمة اللي بعدها ←</button>
+    </div>
+  </section>
+
+  <section id="viewSpeak" hidden>
+    <div class="qcard">
+      <div class="qtop"><span id="spkScore">صح 0 / 0</span><span id="spkStatus"></span></div>
+      <p class="word jp" id="spkWord">…</p>
+      <p class="pron" id="spkPron"></p>
+      <p class="mean" id="spkMean"></p>
+      <button class="mic" id="micBtn">🎤 دوس واتكلم</button>
+      <div class="fb" id="spkFb"></div>
+      <button class="next" id="spkNext" hidden>كلمة تانية ←</button>
+      <p class="spk-note">الوضع ده محتاج نت، لأنه بيفهم كلامك من مايك التليفون. باقي التطبيق شغال من غير نت.</p>
     </div>
   </section>
 
@@ -336,16 +357,17 @@ function answer(w, btn){
 
 /* ---------- boot ---------- */
 function show(which){
-  const isList = which === 'list';
-  $('#viewList').hidden = !isList;
-  $('#viewQuiz').hidden = isList;
-  $('#tabList').classList.toggle('on', isList);
-  $('#tabQuiz').classList.toggle('on', !isList);
-  if(!isList && !current) newQuestion();
+  ['list','quiz','speak'].forEach((v) => {
+    $('#view' + v.charAt(0).toUpperCase() + v.slice(1)).hidden = (v !== which);
+    $('#tab' + v.charAt(0).toUpperCase() + v.slice(1)).classList.toggle('on', v === which);
+  });
+  if(which === 'quiz' && !current) newQuestion();
+  if(which === 'speak' && !spkWord) spkNew();
 }
 
 $('#tabList').addEventListener('click', () => show('list'));
 $('#tabQuiz').addEventListener('click', () => show('quiz'));
+$('#tabSpeak').addEventListener('click', () => show('speak'));
 $('#nextBtn').addEventListener('click', newQuestion);
 
 fetch('words.json?v=' + Date.now())
@@ -356,10 +378,125 @@ fetch('words.json?v=' + Date.now())
     renderList();
     newQuestion();
     if(location.hash === '#quiz') show('quiz');
+    if(location.hash === '#speak') show('speak');
   })
   .catch(() => {
     $('#list').innerHTML = '<div class="err">مش لاقي ملف الكلمات (words.json). جرّب تحديث الصفحة.</div>';
   });
+
+/* ---------- قولها: يسمعك ويصحح ---------- */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let spkWord = null, spkRec = null, spkListening = false, spkOk = 0, spkTries = 0;
+
+function norm(s){
+  return String(s || '')
+    .replace(/[\s、。！？!?.,，・「」『』…\-ー]/g, '')
+    .replace(/[\u30a1-\u30f6]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) - 0x60));
+}
+
+function kanaList(w){
+  const list = [];
+  if(Array.isArray(w.kana)) list.push(...w.kana);
+  else if(w.kana) list.push(w.kana);
+  return list;
+}
+
+function isRight(heard, w){
+  const rec = norm(heard);
+  if(!rec) return false;
+  const targets = [w.jp, ...kanaList(w)].map(norm).filter(Boolean);
+  return targets.some((t) => {
+    if(rec === t) return true;
+    if(rec.includes(t)) return true;
+    if(t.includes(rec) && rec.length >= Math.max(1, t.length - 1)) return true;
+    return false;
+  });
+}
+
+function spkNew(){
+  if(!WORDS.length) return;
+  spkWord = WORDS[Math.floor(Math.random() * WORDS.length)];
+  $('#spkWord').textContent = spkWord.jp;
+  $('#spkPron').textContent = spkWord.ar;
+  $('#spkMean').textContent = spkWord.meaning;
+  $('#spkFb').textContent = '';
+  $('#spkFb').className = 'fb';
+  $('#spkStatus').textContent = '';
+  $('#spkNext').hidden = true;
+  $('#spkScore').textContent = `صح ${spkOk} / ${spkTries}`;
+}
+
+function spkSetup(){
+  if(!SR){
+    $('#micBtn').disabled = true;
+    $('#micBtn').textContent = 'المايك مش مدعوم هنا';
+    $('#spkStatus').textContent = 'افتح التطبيق في كروم على أندرويد';
+    return false;
+  }
+  if(!spkRec){
+    spkRec = new SR();
+    spkRec.lang = 'ja-JP';
+    spkRec.interimResults = false;
+    spkRec.maxAlternatives = 5;
+
+    spkRec.onstart = () => {
+      spkListening = true;
+      $('#micBtn').classList.add('on');
+      $('#micBtn').textContent = '🎙️ بسمعك، اتكلم...';
+      $('#spkStatus').textContent = '';
+    };
+
+    spkRec.onend = () => {
+      spkListening = false;
+      $('#micBtn').classList.remove('on');
+      $('#micBtn').textContent = '🎤 دوس واتكلم تاني';
+    };
+
+    spkRec.onerror = (ev) => {
+      spkListening = false;
+      $('#micBtn').classList.remove('on');
+      $('#micBtn').textContent = '🎤 دوس واتكلم';
+      const map = {
+        'not-allowed': 'لازم تسمح للميكروفون من إعدادات المتصفح',
+        'service-not-allowed': 'المتصفح مش سامح بالمايك',
+        'no-speech': 'ماسمعتش حاجة، جرّب تاني',
+        'audio-capture': 'مش لاقي مايك',
+        'network': 'التصحيح محتاج نت، وصّل النت وجرّب تاني'
+      };
+      $('#spkStatus').textContent = map[ev.error] || 'حصلت مشكلة، جرّب تاني';
+    };
+
+    spkRec.onresult = (ev) => {
+      const alts = [...ev.results[0]].map((r) => r.transcript);
+      const ok = alts.some((t) => isRight(t, spkWord));
+      spkTries++;
+      if(ok){
+        spkOk++;
+        $('#spkFb').textContent = '✅ صح، نطقك تمام';
+        $('#spkFb').className = 'fb ok';
+        $('#spkNext').hidden = false;
+      }else{
+        $('#spkFb').textContent = `❌ مش دقيق، جرّب تاني: ${spkWord.jp} (${spkWord.ar})`;
+        $('#spkFb').className = 'fb no';
+      }
+      $('#spkScore').textContent = `صح ${spkOk} / ${spkTries}`;
+      playWord(spkWord);
+    };
+  }
+  return true;
+}
+
+$('#micBtn').addEventListener('click', () => {
+  if(!spkSetup()) return;
+  if(spkListening){ try { spkRec.stop(); } catch(e) {} return; }
+  if(!navigator.onLine){
+    $('#spkStatus').textContent = 'محتاج نت للتصحيح، وصّل النت وجرّب تاني';
+    return;
+  }
+  try { spkRec.start(); } catch(e) {}
+});
+
+$('#spkNext').addEventListener('click', spkNew);
 
 /* ---------- PWA: تثبيت + شغل أوفلاين ---------- */
 let installPrompt = null;
