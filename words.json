@@ -1,0 +1,58 @@
+{
+  "updated": "2026-12-10",
+  "note": "عشان تزوّد كلمة جديدة: ارفع الصوت هنا في نفس الفولدر وزوّد سطر جديد في words.json. الفيديو اختياري.",
+  "words": [
+    {
+      "jp": "こんにちは",
+      "ar": "كونّيتشيوا",
+      "meaning": "أهلاً",
+      "audio": "konnichiwa.ogg"
+    },
+    {
+      "jp": "すごい",
+      "ar": "سوگوي",
+      "meaning": "عظيم",
+      "audio": "sugoi.ogg",
+      "video": "sugoi.mp4",
+      "videoLabel": "من أنمي Spy×Family — حلقة ٢"
+    },
+    {
+      "jp": "大丈夫",
+      "ar": "دايجوبو",
+      "meaning": "تمام / انت كويس؟",
+      "audio": "daijoubu.ogg",
+      "video": "daijoubu.mp4",
+      "videoLabel": "من أنمي رانما — حلقة ١"
+    },
+    {
+      "jp": "やばい",
+      "ar": "ياباي",
+      "meaning": "جامد أو مصيبة",
+      "audio": "yabai.ogg"
+    },
+    {
+      "jp": "本当",
+      "ar": "هون-تو",
+      "meaning": "بجد؟",
+      "audio": "hontou.ogg"
+    },
+    {
+      "jp": "何",
+      "ar": "ناني",
+      "meaning": "إيه؟",
+      "audio": "nani.ogg"
+    },
+    {
+      "jp": "ちょっと待って",
+      "ar": "تشوتّو ماتّه",
+      "meaning": "استنى شوية",
+      "audio": "chottomatte.ogg"
+    },
+    {
+      "jp": "頑張れ",
+      "ar": "گانباتّه",
+      "meaning": "شد حيلك",
+      "audio": "ganbatte.ogg"
+    }
+  ]
+}
