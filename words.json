@@ -7,7 +7,13 @@
       "ar": "كونّيتشيوا",
       "meaning": "أهلاً",
       "clips": [
-        { "label": "صوت الكلمة", "audio": "konnichiwa" }
+        {
+          "label": "صوت الكلمة",
+          "audio": "konnichiwa"
+        }
+      ],
+      "kana": [
+        "こんにちは"
       ]
     },
     {
@@ -15,7 +21,14 @@
       "ar": "سوگوي",
       "meaning": "عظيم",
       "clips": [
-        { "label": "Spy×Family، حلقة ٢", "audio": "sugoi", "video": "sugoi_video" }
+        {
+          "label": "Spy×Family، حلقة ٢",
+          "audio": "sugoi",
+          "video": "sugoi_video"
+        }
+      ],
+      "kana": [
+        "すごい"
       ]
     },
     {
@@ -23,7 +36,14 @@
       "ar": "دايجوبو",
       "meaning": "تمام / انت كويس؟",
       "clips": [
-        { "label": "رانما، حلقة ١", "audio": "daijoubu", "video": "daijoubu_video" }
+        {
+          "label": "رانما، حلقة ١",
+          "audio": "daijoubu",
+          "video": "daijoubu_video"
+        }
+      ],
+      "kana": [
+        "だいじょうぶ"
       ]
     },
     {
@@ -31,7 +51,13 @@
       "ar": "ياباي",
       "meaning": "جامد أو مصيبة",
       "clips": [
-        { "label": "صوت الكلمة", "audio": "yabai" }
+        {
+          "label": "صوت الكلمة",
+          "audio": "yabai"
+        }
+      ],
+      "kana": [
+        "やばい"
       ]
     },
     {
@@ -39,7 +65,13 @@
       "ar": "هون-تو",
       "meaning": "بجد؟",
       "clips": [
-        { "label": "صوت الكلمة", "audio": "hontou" }
+        {
+          "label": "صوت الكلمة",
+          "audio": "hontou"
+        }
+      ],
+      "kana": [
+        "ほんとう"
       ]
     },
     {
@@ -47,7 +79,14 @@
       "ar": "ناني",
       "meaning": "إيه؟",
       "clips": [
-        { "label": "صوت الكلمة", "audio": "nani" }
+        {
+          "label": "صوت الكلمة",
+          "audio": "nani"
+        }
+      ],
+      "kana": [
+        "なん",
+        "なに"
       ]
     },
     {
@@ -55,7 +94,13 @@
       "ar": "تشوتّو ماتّه",
       "meaning": "استنى شوية",
       "clips": [
-        { "label": "صوت الكلمة", "audio": "chottomatte" }
+        {
+          "label": "صوت الكلمة",
+          "audio": "chottomatte"
+        }
+      ],
+      "kana": [
+        "ちょっとまって"
       ]
     },
     {
@@ -63,7 +108,13 @@
       "ar": "گانباتّه",
       "meaning": "شد حيلك",
       "clips": [
-        { "label": "صوت الكلمة", "audio": "ganbatte" }
+        {
+          "label": "صوت الكلمة",
+          "audio": "ganbatte"
+        }
+      ],
+      "kana": [
+        "がんばれ"
       ]
     }
   ]
