@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-title" content="ياباني">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="icon" href="icon-192.png">
+<link rel="icon" href="icon.svg">
 <title>ياباني بالصوت</title>
 <style>
   :root{
@@ -37,16 +37,16 @@
     position:sticky;top:0;z-index:5;
     background:rgba(15,20,36,.94);backdrop-filter:blur(8px);
     border-bottom:1px solid var(--line);
-    padding:10px 14px calc(10px + env(safe-area-inset-top,0px)/4);
+    padding:10px 14px;
   }
   .htop{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 8px}
   h1{font-size:18px;margin:0;font-weight:700;letter-spacing:.2px}
+  h1 span{color:var(--accent)}
   #installBtn{
     background:var(--accent);color:#1a1400;border:0;font:inherit;font-size:14px;font-weight:700;
     padding:8px 12px;border-radius:10px;cursor:pointer;white-space:nowrap;
   }
   #installBtn[hidden]{display:none}
-  h1 span{color:var(--accent)}
   .tabs{display:flex;gap:8px}
   .tab{
     flex:1;border:1px solid var(--line);background:var(--card);
@@ -57,7 +57,7 @@
   main{padding:14px;max-width:640px;margin:0 auto}
   .hint{color:var(--muted);font-size:13px;margin:0 2px 12px}
 
-  /* list */
+  /* cards */
   .card{
     background:var(--card);border:1px solid var(--line);border-radius:16px;
     padding:14px;margin:0 0 12px;
@@ -65,16 +65,24 @@
   .word{font-size:38px;font-weight:700;letter-spacing:1px;margin:0 0 2px}
   .pron{color:var(--accent);font-size:17px;font-weight:600;margin:0 0 2px}
   .mean{color:var(--muted);font-size:16px;margin:0 0 12px}
-  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-  .play{
-    display:inline-flex;align-items:center;gap:8px;
-    background:var(--card2);border:1px solid var(--line);color:var(--txt);
-    font:inherit;font-size:16px;font-weight:600;padding:10px 16px;border-radius:12px;cursor:pointer;
+
+  .clips{display:flex;flex-direction:column;gap:8px}
+  .clip{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+  .cliprow{display:flex;align-items:center;gap:8px}
+  .clip .who{flex:1;font-size:14px;color:var(--txt);font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .ibtn{
+    display:inline-flex;align-items:center;justify-content:center;gap:6px;
+    background:#2b3554;border:0;color:var(--txt);font:inherit;font-size:14px;font-weight:700;
+    padding:9px 12px;border-radius:10px;cursor:pointer;white-space:nowrap;
   }
-  .play:active{transform:scale(.97)}
-  .play .ico{font-size:18px}
-  video{width:100%;border-radius:12px;margin-top:12px;background:#000;display:block}
-  .vidlab{color:var(--muted);font-size:12px;margin-top:6px}
+  .ibtn:active{transform:scale(.96)}
+  .ibtn.vid{background:#33406a}
+  .clip video{width:100%;border-radius:10px;margin-top:8px;background:#000;display:block}
+  .allbtn{
+    background:var(--accent);color:#1a1400;border:0;font:inherit;font-size:14px;font-weight:700;
+    padding:9px 14px;border-radius:10px;cursor:pointer;margin-bottom:10px;
+  }
+  .allbtn:active{transform:scale(.98)}
 
   /* quiz */
   .qcard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:0 0 12px}
@@ -99,7 +107,7 @@
     font:inherit;font-size:17px;font-weight:700;padding:14px;border-radius:14px;cursor:pointer;
   }
   .next:active{transform:scale(.99)}
-  footer{text-align:center;color:var(--muted);font-size:12px;padding:8px 14px 0}
+  footer{text-align:center;color:var(--muted);font-size:12px;padding:8px 14px 0;line-height:1.7}
   .err{background:rgba(255,107,107,.12);border:1px solid var(--bad);color:#ffd7d7;padding:12px;border-radius:12px;font-size:14px}
 </style>
 </head>
@@ -117,13 +125,13 @@
 
 <main>
   <section id="viewList">
-    <p class="hint">دوس ▶ عشان تسمع الكلمة، وكرّرها بصوت عالي.</p>
+    <p class="hint">دوس ▶ عشان تسمع، وكرّر بصوت عالي. كل كلمة معاها أصوات الشخصيات ومقاطع الأنمي.</p>
     <div id="list"></div>
   </section>
 
   <section id="viewQuiz" hidden>
     <div class="qcard">
-      <div class="qtop"><span id="score">صح ٠ / ٠</span><span id="qnum"></span></div>
+      <div class="qtop"><span id="score">صح 0 / 0</span><span id="qnum"></span></div>
       <p class="qtext" id="qText">…</p>
       <p class="qsub">اختار الكلمة اليابانية الصح</p>
       <div id="opts"></div>
@@ -132,8 +140,10 @@
     </div>
   </section>
 
-  <footer id="foot">الكلمات في ملف <span class="jp">words.json</span>، والأصوات في <span class="jp">media.js</span>.<br><span id="offlineNote"></span>
-    <div id="installHint" style="margin-top:10px;line-height:1.7">مش لاقي زرار التثبيت؟ افتح اللينك في كروم، وبعدين ⋮ ← «إضافة إلى الشاشة الرئيسية».</div>
+  <footer id="foot">
+    الكلمات في <span class="jp">words.json</span>، والأصوات في <span class="jp">media.js</span>.<br>
+    <span id="offlineNote"></span>
+    <div id="installHint" style="margin-top:10px">مش لاقي زرار التثبيت؟ افتح اللينك في كروم، وبعدين ⋮ ← «إضافة إلى الشاشة الرئيسية».</div>
   </footer>
 </main>
 
@@ -143,12 +153,12 @@ const $ = (s) => document.querySelector(s);
 let WORDS = [];
 let audio = new Audio();
 
-/* الأصوات محفوظة في media.js كـ base64 ، هنا بنحوّلها لرابط يشتغل أوفلاين */
+/* الأصوات محفوظة في media.js كـ base64، ولو مفيش مفتاح بنستخدمه كمسار ملف عادي */
 const urlCache = {};
 function mediaUrl(key){
   if(!key) return '';
   const table = window.MEDIA || {};
-  if(!table[key]) return key;            // اسم ملف عادي
+  if(!table[key]) return key;
   if(urlCache[key]) return urlCache[key];
   const data = table[key];
   const comma = data.indexOf(',');
@@ -161,50 +171,108 @@ function mediaUrl(key){
   return url;
 }
 
-function playWord(w){
-  if(!w || !w.audio) return;
+function esc(s){
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+/* كل كلمة ليها clips: كل مقطع فيه صوت لوحده، والفيديو لو موجود */
+function clipsOf(w){
+  if(Array.isArray(w.clips) && w.clips.length) return w.clips.filter(c => c && (c.audio || c.video));
+  if(w.audio || w.video) return [{ label: w.videoLabel || '', audio: w.audio, video: w.video }];
+  return [];
+}
+
+function playClip(c, onEnd){
+  if(!c || !c.audio){ if(onEnd) onEnd(); return; }
   try{
     audio.pause();
-    audio = new Audio(mediaUrl(w.audio));
-    audio.play().catch(()=>{});
-  }catch(e){}
+    audio = new Audio(mediaUrl(c.audio));
+    if(onEnd) audio.addEventListener('ended', onEnd, { once: true });
+    audio.play().catch(() => { if(onEnd) onEnd(); });
+  }catch(e){ if(onEnd) onEnd(); }
+}
+
+function playWord(w){
+  const clips = clipsOf(w);
+  if(!clips.length) return;
+  playClip(clips[Math.floor(Math.random() * clips.length)]);
 }
 
 function renderList(){
   const box = $('#list');
   box.innerHTML = '';
-  WORDS.forEach(w => {
+  WORDS.forEach((w) => {
+    const clips = clipsOf(w);
     const card = document.createElement('div');
     card.className = 'card';
-    card.innerHTML = `
-      <p class="word jp">${esc(w.jp)}</p>
+
+    let html = `<p class="word jp">${esc(w.jp)}</p>
       <p class="pron">${esc(w.ar)}</p>
-      <p class="mean">${esc(w.meaning)}</p>
-      <div class="row">
-        <button class="play"><span class="ico">▶</span> اسمع</button>
-      </div>`;
-    card.querySelector('.play').addEventListener('click', () => playWord(w));
-    if(w.video){
-      const v = document.createElement('video');
-      v.src = mediaUrl(w.video);
-      v.controls = true;
-      v.playsInline = true;
-      v.preload = 'none';
-      v.setAttribute('playsinline','');
-      card.appendChild(v);
-      if(w.videoLabel){
-        const lab = document.createElement('div');
-        lab.className = 'vidlab';
-        lab.textContent = w.videoLabel;
-        card.appendChild(lab);
-      }
+      <p class="mean">${esc(w.meaning)}</p>`;
+
+    if(clips.length > 1){
+      html += `<button class="allbtn">▶ اسمع الكل (${clips.length})</button>`;
     }
+    html += '<div class="clips">';
+    clips.forEach((c, i) => {
+      const label = c.label || (clips.length > 1 ? `صوت ${i + 1}` : 'اسمع الكلمة');
+      html += `<div class="clip" data-i="${i}">
+        <div class="cliprow">
+          <button class="ibtn play">▶</button>
+          <span class="who">${esc(label)}</span>
+          ${c.video ? '<button class="ibtn vid">🎬 فيديو</button>' : ''}
+        </div>
+      </div>`;
+    });
+    html += '</div>';
+    card.innerHTML = html;
+
+    const clipEls = card.querySelectorAll('.clip');
+    clipEls.forEach((el) => {
+      const i = Number(el.dataset.i);
+      const c = clips[i];
+      el.querySelector('.play').addEventListener('click', () => playClip(c));
+      const vbtn = el.querySelector('.vid');
+      if(vbtn){
+        vbtn.addEventListener('click', () => toggleVideo(el, c));
+      }
+    });
+
+    const allBtn = card.querySelector('.allbtn');
+    if(allBtn){
+      allBtn.addEventListener('click', () => {
+        let i = 0;
+        const next = () => {
+          if(i >= clips.length) return;
+          const c = clips[i++];
+          playClip(c, next);
+        };
+        next();
+      });
+    }
+
     box.appendChild(card);
   });
 }
 
-function esc(s){
-  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* فيديو واحد مفتوح في الصفحة كلها */
+let openVideo = null;
+function toggleVideo(clipEl, c){
+  if(openVideo && openVideo.parentNode === clipEl){
+    openVideo.remove();
+    openVideo = null;
+    return;
+  }
+  if(openVideo){ openVideo.remove(); openVideo = null; }
+  const v = document.createElement('video');
+  v.src = mediaUrl(c.video);
+  v.controls = true;
+  v.playsInline = true;
+  v.setAttribute('playsinline', '');
+  v.preload = 'metadata';
+  clipEl.appendChild(v);
+  openVideo = v;
+  v.play().catch(() => {});
 }
 
 /* ---------- quiz ---------- */
@@ -212,14 +280,14 @@ let score = 0, asked = 0, current = null, locked = false;
 
 function shuffle(a){
   const x = a.slice();
-  for(let i=x.length-1;i>0;i--){ const j = Math.floor(Math.random()*(i+1)); [x[i],x[j]]=[x[j],x[i]]; }
+  for(let i = x.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [x[i], x[j]] = [x[j], x[i]]; }
   return x;
 }
 
 function newQuestion(){
   if(WORDS.length < 2) return;
   locked = false;
-  current = WORDS[Math.floor(Math.random()*WORDS.length)];
+  current = WORDS[Math.floor(Math.random() * WORDS.length)];
   const others = shuffle(WORDS.filter(w => w !== current)).slice(0, 3);
   const opts = shuffle([current, ...others]);
 
@@ -232,7 +300,7 @@ function newQuestion(){
 
   const box = $('#opts');
   box.innerHTML = '';
-  opts.forEach(w => {
+  opts.forEach((w) => {
     const b = document.createElement('button');
     b.className = 'opt';
     b.innerHTML = `<span class="o-jp jp">${esc(w.jp)}</span><span class="o-pr">${esc(w.ar)}</span>`;
@@ -255,10 +323,10 @@ function answer(w, btn){
     $('#fb').className = 'fb ok';
   }else{
     btn.classList.add('wrong');
-    buttons.forEach(b => {
+    buttons.forEach((b) => {
       if(b.querySelector('.o-jp').textContent === current.jp) b.classList.add('right');
     });
-    $('#fb').textContent = `❌ غلط ، الصح: ${current.jp} (${current.ar})`;
+    $('#fb').textContent = `❌ غلط، الصح: ${current.jp} (${current.ar})`;
     $('#fb').className = 'fb no';
   }
   playWord(current);
@@ -281,15 +349,15 @@ $('#tabQuiz').addEventListener('click', () => show('quiz'));
 $('#nextBtn').addEventListener('click', newQuestion);
 
 fetch('words.json?v=' + Date.now())
-  .then(r => { if(!r.ok) throw new Error(r.status); return r.json(); })
-  .then(data => {
+  .then((r) => { if(!r.ok) throw new Error(r.status); return r.json(); })
+  .then((data) => {
     WORDS = (data.words || []).filter(w => w && w.jp);
     if(!WORDS.length) throw new Error('empty');
     renderList();
     newQuestion();
     if(location.hash === '#quiz') show('quiz');
   })
-  .catch(err => {
+  .catch(() => {
     $('#list').innerHTML = '<div class="err">مش لاقي ملف الكلمات (words.json). جرّب تحديث الصفحة.</div>';
   });
 
@@ -317,7 +385,6 @@ window.addEventListener('appinstalled', () => {
   if(h) h.hidden = true;
 });
 
-// لو التطبيق متثبت خلاص أو الزرار ظاهر، مش محتاجين التنبيه
 if(window.matchMedia('(display-mode: standalone)').matches){
   const h = $('#installHint');
   if(h) h.hidden = true;
