@@ -32,7 +32,7 @@
     font-size:17px;line-height:1.5;
     padding:0 0 calc(24px + env(safe-area-inset-bottom));
   }
-  .jp{font-family:"Hiragino Kaku Gothic ProN","Yu Gothic","Noto Sans JP","Noto Sans CJK JP",sans-serif;line-height:1.35}
+  .jp{font-family:"Hiragino Kaku Gothic ProN","Yu Gothic","Noto Sans JP","Noto Sans CJK JP",sans-serif;line-height:1.4}
   header{
     position:sticky;top:0;z-index:5;
     background:rgba(15,20,36,.94);backdrop-filter:blur(8px);
@@ -57,12 +57,11 @@
   main{padding:14px;max-width:640px;margin:0 auto}
   .hint{color:var(--muted);font-size:13px;margin:0 2px 12px}
 
-  /* cards */
   .card{
     background:var(--card);border:1px solid var(--line);border-radius:16px;
     padding:14px;margin:0 0 12px;
   }
-  .word{font-size:38px;font-weight:700;letter-spacing:1px;margin:0 0 2px}
+  .word{font-size:38px;font-weight:700;letter-spacing:1px;margin:0 0 2px;direction:ltr;text-align:right}
   .pron{color:var(--accent);font-size:17px;font-weight:600;margin:0 0 2px}
   .mean{color:var(--muted);font-size:16px;margin:0 0 12px}
 
@@ -76,8 +75,19 @@
     padding:9px 12px;border-radius:10px;cursor:pointer;white-space:nowrap;
   }
   .ibtn:active{transform:scale(.96)}
-  .ibtn.vid{background:#33406a}
   .clip video{width:100%;border-radius:10px;margin-top:8px;background:#000;display:block}
+  .allbtn{
+    background:var(--accent);color:#1a1400;border:0;font:inherit;font-size:14px;font-weight:700;
+    padding:9px 14px;border-radius:10px;cursor:pointer;margin-bottom:10px;
+  }
+  .allbtn:active{transform:scale(.98)}
+
+  .sent{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:8px}
+  .sent .jp{font-size:18px;font-weight:600;margin:0 0 2px;direction:ltr;text-align:right}
+  .sent .ar{color:var(--muted);font-size:14px;margin:0}
+  .senttop{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+  .senttag{color:var(--accent);font-size:12px;font-weight:700}
+
   .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
   .chip{
     background:#2b3554;border:0;color:var(--txt);font:inherit;font-size:15px;font-weight:700;
@@ -85,11 +95,6 @@
   }
   .chip:active{transform:scale(.95)}
   .cliplabel{color:var(--muted);font-size:12px;margin:12px 0 6px}
-  .allbtn{
-    background:var(--accent);color:#1a1400;border:0;font:inherit;font-size:14px;font-weight:700;
-    padding:9px 14px;border-radius:10px;cursor:pointer;margin-bottom:10px;
-  }
-  .allbtn:active{transform:scale(.98)}
 
   /* quiz */
   .qcard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:0 0 12px}
@@ -101,12 +106,13 @@
     background:var(--card2);border:2px solid var(--line);color:var(--txt);
     font:inherit;padding:14px;border-radius:14px;margin-bottom:10px;cursor:pointer;text-align:right;
   }
-  .opt .o-jp{font-size:24px;font-weight:700}
-  .opt .o-pr{color:var(--muted);font-size:13px;font-weight:500}
+  .opt .o-txt{font-size:19px;font-weight:700}
+  .opt .o-num{color:var(--muted);font-size:14px;font-weight:700}
+  .opt.sel{border-color:var(--accent);background:rgba(255,207,92,.12)}
   .opt.right{border-color:var(--good);background:rgba(61,220,151,.14)}
   .opt.wrong{border-color:var(--bad);background:rgba(255,107,107,.14)}
   .opt:disabled{cursor:default;opacity:.95}
-  .fb{font-size:17px;font-weight:700;margin:6px 0 14px;min-height:24px}
+  .fb{font-size:17px;font-weight:700;margin:6px 0 14px;min-height:24px;line-height:1.5}
   .fb.ok{color:var(--good)}
   .fb.no{color:var(--bad)}
   .next{
@@ -114,6 +120,13 @@
     font:inherit;font-size:17px;font-weight:700;padding:14px;border-radius:14px;cursor:pointer;
   }
   .next:active{transform:scale(.99)}
+  .ghost{
+    width:100%;background:var(--card2);color:var(--txt);border:1px solid var(--line);
+    font:inherit;font-size:16px;font-weight:700;padding:13px;border-radius:14px;cursor:pointer;margin-bottom:10px;
+  }
+  .ghost[hidden]{display:none}
+
+  /* speak */
   .mic{
     width:100%;background:var(--accent);color:#1a1400;border:0;
     font:inherit;font-size:20px;font-weight:800;padding:18px;border-radius:16px;cursor:pointer;margin-top:6px;
@@ -121,6 +134,7 @@
   .mic.on{background:var(--bad);color:#fff}
   .mic:disabled{opacity:.5}
   .spk-note{color:var(--muted);font-size:12px;margin:12px 0 0}
+
   footer{text-align:center;color:var(--muted);font-size:12px;padding:8px 14px 0;line-height:1.7}
   .err{background:rgba(255,107,107,.12);border:1px solid var(--bad);color:#ffd7d7;padding:12px;border-radius:12px;font-size:14px}
 </style>
@@ -140,7 +154,7 @@
 
 <main>
   <section id="viewList">
-    <p class="hint">دوس ▶ عشان تسمع، وكرّر بصوت عالي. كل كلمة معاها أصوات الشخصيات ومقاطع الأنمي.</p>
+    <p class="hint">دوس ▶ عشان تسمع، وكرّر بصوت عالي. كل كلمة معاها جملة وأصوات الشخصيات ومقاطع الأنمي.</p>
     <div id="list"></div>
   </section>
 
@@ -148,9 +162,11 @@
     <div class="qcard">
       <div class="qtop"><span id="score">صح 0 / 0</span><span id="qnum"></span></div>
       <p class="qtext" id="qText">…</p>
-      <p class="qsub">اختار الكلمة اليابانية الصح</p>
+      <p class="qsub" id="qSub"></p>
+      <button class="ghost" id="replayBtn" hidden>🔊 اسمع تاني</button>
       <div id="opts"></div>
       <div class="fb" id="fb"></div>
+      <button class="ghost" id="confirmBtn" hidden>✅ ده هو</button>
       <button class="next" id="nextBtn" hidden>الكلمة اللي بعدها ←</button>
     </div>
   </section>
@@ -161,6 +177,7 @@
       <p class="word jp" id="spkWord">…</p>
       <p class="pron" id="spkPron"></p>
       <p class="mean" id="spkMean"></p>
+      <button class="ghost" id="spkHearBtn">🔊 اسمع النطق الصح</button>
       <button class="mic" id="micBtn">🎤 دوس واتكلم</button>
       <div class="fb" id="spkFb"></div>
       <button class="next" id="spkNext" hidden>كلمة تانية ←</button>
@@ -176,6 +193,8 @@
 </main>
 
 <script src="media.js"></script>
+<script src="w.js"></script>
+<script src="s.js"></script>
 <script src="v-daijoubu.js"></script>
 <script src="v-sugoi.js"></script>
 <script src="v-hontou.js"></script>
@@ -195,7 +214,7 @@ const $ = (s) => document.querySelector(s);
 let WORDS = [];
 let audio = new Audio();
 
-/* الأصوات محفوظة في media.js كـ base64، ولو مفيش مفتاح بنستخدمه كمسار ملف عادي */
+/* الأصوات محفوظة كـ base64، ولو مفيش مفتاح بنستخدمه كمسار ملف عادي */
 const urlCache = {};
 function mediaUrl(key){
   if(!key) return '';
@@ -217,7 +236,6 @@ function esc(s){
   return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
 
-/* كل كلمة ليها clips: كل مقطع فيه صوت لوحده، والفيديو لو موجود */
 function clipsOf(w){
   if(Array.isArray(w.clips) && w.clips.length) return w.clips.filter(c => c && (c.audio || c.video));
   if(w.audio || w.video) return [{ label: w.videoLabel || '', audio: w.audio, video: w.video }];
@@ -234,17 +252,25 @@ function playClip(c, onEnd){
   }catch(e){ if(onEnd) onEnd(); }
 }
 
+/* صوت الكلمة نفسه (w_) للأسئلة ووضع التكلم */
+function wordAudio(w){ return w.audio || ('w_' + w.key); }
+
 function playWord(w){
-  const clips = clipsOf(w);
-  if(!clips.length) return;
-  playClip(clips.find(c => c.audio) || clips[0]);
+  if(!w) return;
+  playClip({ audio: wordAudio(w) });
 }
 
+function playKey(k){ playClip({ audio: k }); }
+
+/* ---------------- قايمة الكلمات ---------------- */
 function renderList(){
   const box = $('#list');
   box.innerHTML = '';
   WORDS.forEach((w) => {
     const clips = clipsOf(w);
+    const mainClips = clips.filter(c => !c.char);
+    const charClips = clips.filter(c => c.char);
+
     const card = document.createElement('div');
     card.className = 'card';
 
@@ -252,56 +278,63 @@ function renderList(){
       <p class="pron">${esc(w.ar)}</p>
       <p class="mean">${esc(w.meaning)}</p>`;
 
-    if(clips.length > 1){
-      html += `<button class="allbtn">▶ اسمع الكل (${clips.length})</button>`;
-    }
-    const mainClips = clips.filter(c => !c.char);
-    const charClips = clips.filter(c => c.char);
+    const seq = mainClips.filter(c => c.audio)
+      .concat(w.sentence && w.sentence.audio ? [{ audio: w.sentence.audio }] : [])
+      .concat(charClips);
+    if(seq.length > 1) html += `<button class="allbtn">▶ اسمع الكل (${seq.length})</button>`;
+
     html += '<div class="clips">';
     mainClips.forEach((c, i) => {
-      const label = c.label || (clips.length > 1 ? `صوت ${i + 1}` : 'اسمع الكلمة');
+      const label = c.label || 'اسمع الكلمة';
       html += `<div class="clip" data-i="${i}">
         <div class="cliprow">
-          <button class="ibtn play">▶</button>
+          ${c.audio ? '<button class="ibtn play">▶</button>' : ''}
           <span class="who">${esc(label)}</span>
           ${c.video ? '<button class="ibtn vid">🎬 فيديو</button>' : ''}
         </div>
       </div>`;
     });
     html += '</div>';
+
+    if(w.sentence && w.sentence.audio){
+      html += `<div class="sent">
+        <div class="senttop">
+          <button class="ibtn splay">▶</button>
+          <span class="senttag">جملة</span>
+        </div>
+        <p class="jp">${esc(w.sentence.jp)}</p>
+        <p class="ar">${esc(w.sentence.ar)}</p>
+      </div>`;
+    }
+
     if(charClips.length){
       html += `<p class="cliplabel">أصوات الشخصيات (${charClips.length})</p><div class="chips">`;
-      charClips.forEach((c, i) => {
-        html += `<button class="chip" data-ci="${i}">▶ ${esc(c.label)}</button>`;
-      });
+      charClips.forEach((c, i) => { html += `<button class="chip" data-ci="${i}">▶ ${esc(c.label)}</button>`; });
       html += '</div>';
     }
+
     card.innerHTML = html;
 
     card.querySelectorAll('.chip').forEach((b) => {
       b.addEventListener('click', () => playClip(charClips[Number(b.dataset.ci)]));
     });
+    const sbtn = card.querySelector('.splay');
+    if(sbtn) sbtn.addEventListener('click', () => playKey(w.sentence.audio));
 
-    const clipEls = card.querySelectorAll('.clip');
-    clipEls.forEach((el) => {
+    card.querySelectorAll('.clip').forEach((el) => {
       const i = Number(el.dataset.i);
-      const c = clips[i];
-      el.querySelector('.play').addEventListener('click', () => playClip(c));
-      const vbtn = el.querySelector('.vid');
-      if(vbtn){
-        vbtn.addEventListener('click', () => toggleVideo(el, c));
-      }
+      const c = mainClips[i];
+      const p = el.querySelector('.play');
+      if(p) p.addEventListener('click', () => playClip(c));
+      const v = el.querySelector('.vid');
+      if(v) v.addEventListener('click', () => toggleVideo(el, c));
     });
 
     const allBtn = card.querySelector('.allbtn');
     if(allBtn){
       allBtn.addEventListener('click', () => {
         let i = 0;
-        const next = () => {
-          if(i >= clips.length) return;
-          const c = clips[i++];
-          playClip(c, next);
-        };
+        const next = () => { if(i >= seq.length) return; const c = seq[i++]; playClip(c, next); };
         next();
       });
     }
@@ -310,14 +343,9 @@ function renderList(){
   });
 }
 
-/* فيديو واحد مفتوح في الصفحة كلها */
 let openVideo = null;
 function toggleVideo(clipEl, c){
-  if(openVideo && openVideo.parentNode === clipEl){
-    openVideo.remove();
-    openVideo = null;
-    return;
-  }
+  if(openVideo && openVideo.parentNode === clipEl){ openVideo.remove(); openVideo = null; return; }
   if(openVideo){ openVideo.remove(); openVideo = null; }
   const v = document.createElement('video');
   v.src = mediaUrl(c.video);
@@ -330,8 +358,8 @@ function toggleVideo(clipEl, c){
   v.play().catch(() => {});
 }
 
-/* ---------- quiz ---------- */
-let score = 0, asked = 0, current = null, locked = false;
+/* ---------------- وضع الأسئلة ---------------- */
+let score = 0, asked = 0, current = null, locked = false, qType = 'meaning', picked = null;
 
 function shuffle(a){
   const x = a.slice();
@@ -342,26 +370,53 @@ function shuffle(a){
 function newQuestion(){
   if(WORDS.length < 2) return;
   locked = false;
+  picked = null;
   current = WORDS[Math.floor(Math.random() * WORDS.length)];
   const others = shuffle(WORDS.filter(w => w !== current)).slice(0, 3);
   const opts = shuffle([current, ...others]);
+  qType = Math.random() < 0.5 ? 'meaning' : 'listen';
 
-  $('#qText').textContent = current.meaning;
   $('#fb').textContent = '';
   $('#fb').className = 'fb';
   $('#nextBtn').hidden = true;
+  $('#confirmBtn').hidden = true;
   $('#score').textContent = `صح ${score} / ${asked}`;
   $('#qnum').textContent = `سؤال ${asked + 1}`;
 
   const box = $('#opts');
   box.innerHTML = '';
-  opts.forEach((w) => {
-    const b = document.createElement('button');
-    b.className = 'opt';
-    b.innerHTML = `<span class="o-jp jp">${esc(w.jp)}</span><span class="o-pr">${esc(w.ar)}</span>`;
-    b.addEventListener('click', () => answer(w, b));
-    box.appendChild(b);
-  });
+
+  if(qType === 'meaning'){
+    $('#qText').textContent = 'اسمع الكلمة، وبعدين اختار معناها';
+    $('#qSub').textContent = 'دوس 🔊 لو عايز تسمعها تاني';
+    $('#replayBtn').hidden = false;
+    playWord(current);
+    opts.forEach((w) => {
+      const b = document.createElement('button');
+      b.className = 'opt';
+      b.innerHTML = `<span class="o-txt">${esc(w.meaning)}</span>`;
+      b.addEventListener('click', () => answer(w, b));
+      box.appendChild(b);
+    });
+  }else{
+    $('#qText').textContent = current.meaning;
+    $('#qSub').textContent = 'دوس على كل صوت تسمعه، وبعدين اختار اللي بيقول الكلمة دي';
+    $('#replayBtn').hidden = true;
+    opts.forEach((w, i) => {
+      const b = document.createElement('button');
+      b.className = 'opt';
+      b.innerHTML = `<span class="o-txt">🔊 اسمع ${i + 1}</span><span class="o-num">${i + 1}</span>`;
+      b.addEventListener('click', () => {
+        if(locked) return;
+        playWord(w);
+        picked = w;
+        [...box.children].forEach(c => c.classList.remove('sel'));
+        b.classList.add('sel');
+        $('#confirmBtn').hidden = false;
+      });
+      box.appendChild(b);
+    });
+  }
 }
 
 function answer(w, btn){
@@ -378,47 +433,25 @@ function answer(w, btn){
     $('#fb').className = 'fb ok';
   }else{
     btn.classList.add('wrong');
-    buttons.forEach((b) => {
-      if(b.querySelector('.o-jp').textContent === current.jp) b.classList.add('right');
+    buttons.forEach((b, i) => {
+      if(b.querySelector('.o-txt') && b.querySelector('.o-txt').textContent === current.meaning) b.classList.add('right');
     });
-    $('#fb').textContent = `❌ غلط، الصح: ${current.jp} (${current.ar})`;
+    $('#fb').textContent = `❌ غلط، الصح: ${current.meaning} (${current.jp} = ${current.ar})`;
     $('#fb').className = 'fb no';
   }
   playWord(current);
   $('#score').textContent = `صح ${score} / ${asked}`;
+  $('#confirmBtn').hidden = true;
   $('#nextBtn').hidden = false;
 }
 
-/* ---------- boot ---------- */
-function show(which){
-  ['list','quiz','speak'].forEach((v) => {
-    $('#view' + v.charAt(0).toUpperCase() + v.slice(1)).hidden = (v !== which);
-    $('#tab' + v.charAt(0).toUpperCase() + v.slice(1)).classList.toggle('on', v === which);
-  });
-  if(which === 'quiz' && !current) newQuestion();
-  if(which === 'speak' && !spkWord) spkNew();
+function confirmListen(){
+  if(locked || !picked) return;
+  const btn = [...document.querySelectorAll('.opt')].find(b => b.classList.contains('sel'));
+  answer(picked, btn || document.querySelector('.opt'));
 }
 
-$('#tabList').addEventListener('click', () => show('list'));
-$('#tabQuiz').addEventListener('click', () => show('quiz'));
-$('#tabSpeak').addEventListener('click', () => show('speak'));
-$('#nextBtn').addEventListener('click', newQuestion);
-
-fetch('words.json?v=' + Date.now())
-  .then((r) => { if(!r.ok) throw new Error(r.status); return r.json(); })
-  .then((data) => {
-    WORDS = (data.words || []).filter(w => w && w.jp);
-    if(!WORDS.length) throw new Error('empty');
-    renderList();
-    newQuestion();
-    if(location.hash === '#quiz') show('quiz');
-    if(location.hash === '#speak') show('speak');
-  })
-  .catch(() => {
-    $('#list').innerHTML = '<div class="err">مش لاقي ملف الكلمات (words.json). جرّب تحديث الصفحة.</div>';
-  });
-
-/* ---------- قولها: يسمعك ويصحح ---------- */
+/* ---------------- قولها: يسمعك ويصحح ---------------- */
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 let spkWord = null, spkRec = null, spkListening = false, spkOk = 0, spkTries = 0;
 
@@ -510,7 +543,9 @@ function spkSetup(){
         $('#spkFb').className = 'fb ok';
         $('#spkNext').hidden = false;
       }else{
-        $('#spkFb').textContent = `❌ مش دقيق، جرّب تاني: ${spkWord.jp} (${spkWord.ar})`;
+        const heard = alts[0] || '؟';
+        const right = kanaList(spkWord)[0] || spkWord.jp;
+        $('#spkFb').textContent = `❌ سمعت «${heard}»، والصح «${spkWord.jp}» (${right}) — جرّب تاني`;
         $('#spkFb').className = 'fb no';
       }
       $('#spkScore').textContent = `صح ${spkOk} / ${spkTries}`;
@@ -530,9 +565,42 @@ $('#micBtn').addEventListener('click', () => {
   try { spkRec.start(); } catch(e) {}
 });
 
+$('#spkHearBtn').addEventListener('click', () => playWord(spkWord));
 $('#spkNext').addEventListener('click', spkNew);
 
-/* ---------- PWA: تثبيت + شغل أوفلاين ---------- */
+/* ---------------- التنقل ---------------- */
+function show(which){
+  ['list','quiz','speak'].forEach((v) => {
+    $('#view' + v.charAt(0).toUpperCase() + v.slice(1)).hidden = (v !== which);
+    $('#tab' + v.charAt(0).toUpperCase() + v.slice(1)).classList.toggle('on', v === which);
+  });
+  if(which === 'quiz' && !current) newQuestion();
+  if(which === 'speak' && !spkWord) spkNew();
+}
+
+$('#tabList').addEventListener('click', () => show('list'));
+$('#tabQuiz').addEventListener('click', () => show('quiz'));
+$('#tabSpeak').addEventListener('click', () => show('speak'));
+$('#nextBtn').addEventListener('click', newQuestion);
+$('#confirmBtn').addEventListener('click', confirmListen);
+$('#replayBtn').addEventListener('click', () => playWord(current));
+
+/* ---------------- تحميل الكلمات ---------------- */
+fetch('words.json?v=' + Date.now())
+  .then((r) => { if(!r.ok) throw new Error(r.status); return r.json(); })
+  .then((data) => {
+    WORDS = (data.words || []).filter(w => w && w.jp);
+    if(!WORDS.length) throw new Error('empty');
+    renderList();
+    newQuestion();
+    if(location.hash === '#quiz') show('quiz');
+    if(location.hash === '#speak') show('speak');
+  })
+  .catch(() => {
+    $('#list').innerHTML = '<div class="err">مش لاقي ملف الكلمات (words.json). جرّب تحديث الصفحة.</div>';
+  });
+
+/* ---------------- PWA ---------------- */
 let installPrompt = null;
 const installBtn = $('#installBtn');
 
