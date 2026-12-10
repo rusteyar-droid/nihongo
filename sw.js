@@ -1,5 +1,5 @@
 /* Service worker: يخزّن كل حاجة عشان التطبيق يفتح من غير نت */
-const VERSION = 'nihongo-v8';
+const VERSION = 'nihongo-v9';
 
 const ASSETS = [
   './',
@@ -7,6 +7,8 @@ const ASSETS = [
   './manifest.json',
   './words.json',
   './media.js',
+  './w.js',
+  './s.js',
   './icon.svg',
   './v-daijoubu.js',
   './v-sugoi.js',
