@@ -25,6 +25,10 @@ VID_FPS = 12
 VID_CRF = 36
 # حد الملف الواحد: form-input في GitHub بيرفض أكبر من 256 كيلو، فنسيب هامش
 CHUNK = 180000
+# لو اليوم كله (base64) عدّى الحد ده، السكربت بينزل تلقائيًا لـ720p
+DAY_LIMIT = 6 * 1024 * 1024
+LOW_SCALE = 1280
+LOW_CRF = 33
 # طول صوت الشخصية: ٣.٢ ثانية (زي اليوم الأول)
 CHAR_SEC = 3.2
 
@@ -80,6 +84,7 @@ def build(spec):
     did = spec['id']
     words = spec['words']
     media = []
+    videos = []
     char_files = []
     for w in words:
         k = w['key']
@@ -107,7 +112,7 @@ def build(spec):
         b = lambda p, mt: f'data:{mt};base64,' + base64.b64encode(open(p, 'rb').read()).decode()
         media.append((f'w{did}_{k}', b(wo, 'audio/ogg')))
         media.append((f's{did}_{k}', b(so, 'audio/ogg')))
-        media.append((f'v{did}_{k}', b(vo, 'video/mp4')))
+        videos.append((f'v{did}_{k}', vo, mp4))
 
         # أصوات الشخصيات (مقاطع أنمي إضافية للكلمة)
         char_items = []
@@ -123,6 +128,18 @@ def build(spec):
             char_items.append((f'a_{k}_{j}', b(co, 'audio/ogg')))
         if char_items:
             char_files += write_chunks(f'a-{k}', char_items)
+
+    # جودة أعلى لو مش هتعدّي حد حجم اليوم
+    total = sum(os.path.getsize(p) for _, p, _ in videos) * 4 // 3
+    total += sum(len(d) for _, d in media)
+    if total > DAY_LIMIT and videos:
+        print(f'day too big ({total // 1024} KB) → re-encoding videos at 720p', file=sys.stderr)
+        for key, vo, mp4 in videos:
+            sh(f'ffmpeg -hide_banner -loglevel error -y -t 7 -i {mp4} -an '
+               f'-vf "scale={LOW_SCALE}:-2,fps={VID_FPS}" -c:v libx264 -profile:v baseline '
+               f'-crf {LOW_CRF} -preset veryfast -movflags +faststart {vo}')
+    for key, vo, mp4 in videos:
+        media.append((key, f'data:video/mp4;base64,' + base64.b64encode(open(vo, 'rb').read()).decode()))
 
     names = write_chunks(f'd{did}', media)
     labels = '١٢٣٤٥٦٧٨٩'
