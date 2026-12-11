@@ -145,12 +145,23 @@
     margin:0 0 10px;color:var(--txt);font:inherit;text-align:right;cursor:pointer;
   }
   .daycard:active{transform:scale(.99)}
-  .daycard .dt{font-size:20px;font-weight:800;display:flex;align-items:center;gap:6px}
+  .daycard .dt{font-size:20px;font-weight:800;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
   .daycard .ds{font-size:13px;color:var(--muted);margin-top:3px}
   .daycard .da{color:var(--accent);font-size:26px;font-weight:700;line-height:1}
   .daycard.soon{opacity:.6}
   .daycard .badge{background:#2b3554;color:var(--muted);font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px}
   .daynote{color:var(--accent);font-size:13px;margin:0 2px 12px;min-height:18px}
+
+  /* عدّاد التقدّم */
+  .prog{display:flex;gap:8px;margin:0 0 14px}
+  .prog[hidden]{display:none}
+  .pcell{flex:1;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 4px;text-align:center}
+  .pcell b{display:block;font-size:22px;font-weight:800;line-height:1.2}
+  .pcell span{display:block;font-size:11px;color:var(--muted);margin-top:2px}
+  .pcell.seen b{color:var(--accent)}
+  .pcell.done b{color:var(--good)}
+  .badge.seen{background:rgba(255,207,92,.15);color:var(--accent)}
+  .badge.done{background:rgba(61,220,151,.15);color:var(--good)}
 
   footer{text-align:center;color:var(--muted);font-size:12px;padding:8px 14px 0;line-height:1.7}
   .err{background:rgba(255,107,107,.12);border:1px solid var(--bad);color:#ffd7d7;padding:12px;border-radius:12px;font-size:14px}
@@ -172,6 +183,7 @@
 <main>
   <section id="viewDays">
     <p class="hint">اختار اليوم اللي عايز تذاكره</p>
+    <div class="prog" id="dayProg" hidden></div>
     <div id="dayList"></div>
     <p class="daynote" id="dayNote"></p>
   </section>
@@ -473,6 +485,9 @@ function answer(w, btn){
   $('#score').textContent = `صح ${score} / ${asked}`;
   $('#confirmBtn').hidden = true;
   $('#nextBtn').hidden = false;
+  if(curDay && asked >= WORDS.length && markQuizDone(curDay.id)){
+    $('#fb').textContent += ' · خلصت اختبار اليوم ✅';
+  }
 }
 
 function confirmListen(){
@@ -630,15 +645,72 @@ function loadScript(src){
   return loaded[src];
 }
 
+/* ---------------- تقدّم الأيام (محفوظ على التليفون) ---------------- */
+const PKEY = 'nihongo.progress.v1';
+let PROG = loadProg();
+
+function loadProg(){
+  try{
+    const raw = localStorage.getItem(PKEY);
+    const o = raw ? JSON.parse(raw) : null;
+    if(o && o.days) return o;
+  }catch(e){}
+  return {days:{}};
+}
+function saveProg(){
+  try{ localStorage.setItem(PKEY, JSON.stringify(PROG)); }catch(e){}
+}
+function dayProg(id){ return PROG.days[String(id)] || {}; }
+function dayState(d){
+  const p = dayProg(d.id);
+  if(p.quiz) return 'quiz';
+  if(p.opened) return 'seen';
+  return 'new';
+}
+function markOpened(id){
+  const k = String(id);
+  const p = PROG.days[k] || {};
+  if(!p.opened){ p.opened = Date.now(); PROG.days[k] = p; saveProg(); }
+}
+function markQuizDone(id){
+  const k = String(id);
+  const p = PROG.days[k] || {};
+  const changed = !p.quiz;
+  if(!p.quiz) p.quiz = Date.now();
+  if(!p.opened) p.opened = Date.now();
+  PROG.days[k] = p;
+  saveProg();
+  return changed;
+}
+
 function renderDays(){
   const box = $('#dayList');
   box.innerHTML = '';
+  const avail = DAYS.filter((d) => d.ready !== false);
+  const cnt = {seen: 0, fresh: 0, quiz: 0};
+  avail.forEach((d) => {
+    const st = dayState(d);
+    if(st === 'quiz') cnt.quiz++;
+    if(st === 'new') cnt.fresh++; else cnt.seen++;
+  });
+  const pg = $('#dayProg');
+  if(pg){
+    pg.innerHTML = `<div class="pcell seen"><b>${cnt.seen}</b><span>يوم حضرته</span></div>
+      <div class="pcell"><b>${cnt.fresh}</b><span>لسه ما حضرتوش</span></div>
+      <div class="pcell done"><b>${cnt.quiz}</b><span>خلصت اختباره</span></div>`;
+    pg.hidden = avail.length === 0;
+  }
   DAYS.forEach((d) => {
     const soon = d.ready === false;
     const b = document.createElement('button');
     b.className = 'daycard' + (soon ? ' soon' : '');
     const n = (d.words || []).length;
-    b.innerHTML = `<div><div class="dt">${esc(d.title)}${soon ? '<span class="badge">بيتجهز</span>' : ''}</div>
+    const st = dayState(d);
+    const stateBadge = soon ? '' :
+      (st === 'quiz' ? '<span class="badge done">✓ خلصت الاختبار</span>' :
+       st === 'seen' ? '<span class="badge seen">حضره</span>' :
+                       '<span class="badge">لسه</span>');
+    b.innerHTML = `<div><div class="dt">${esc(d.title)}${soon ? '<span class="badge">بيتجهز</span>' : stateBadge}</div>
       <div class="ds">${soon ? 'الكلمات والمقاطع لسه بتتجهز' : n + ' كلمة'}</div></div>
       <div class="da">‹</div>`;
     b.addEventListener('click', () => {
@@ -662,6 +734,7 @@ function showDays(){
 async function openDay(id){
   const d = DAYS.find((x) => String(x.id) === String(id));
   if(!d || d.ready === false){ location.hash = '#/'; return; }
+  markOpened(d.id);
   if(!curDay || curDay.id !== d.id){
     for(const f of (d.files || [])){ try { await loadScript(f); } catch(e) {} }
     curDay = d;
