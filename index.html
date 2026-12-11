@@ -48,6 +48,7 @@
   }
   #installBtn[hidden]{display:none}
   .tabs{display:flex;gap:8px}
+  .tabs[hidden]{display:none}
   .tab{
     flex:1;border:1px solid var(--line);background:var(--card);
     color:var(--txt);font:inherit;font-size:15px;font-weight:600;
@@ -135,6 +136,22 @@
   .mic:disabled{opacity:.5}
   .spk-note{color:var(--muted);font-size:12px;margin:12px 0 0}
 
+  /* days */
+  .back{background:none;border:0;color:var(--accent);font:inherit;font-size:15px;font-weight:700;padding:4px 2px 8px;cursor:pointer;display:block}
+  .daytitle{font-size:14px;color:var(--muted);margin:0 2px 10px;font-weight:700}
+  .daycard{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;
+    background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 14px;
+    margin:0 0 10px;color:var(--txt);font:inherit;text-align:right;cursor:pointer;
+  }
+  .daycard:active{transform:scale(.99)}
+  .daycard .dt{font-size:20px;font-weight:800;display:flex;align-items:center;gap:6px}
+  .daycard .ds{font-size:13px;color:var(--muted);margin-top:3px}
+  .daycard .da{color:var(--accent);font-size:26px;font-weight:700;line-height:1}
+  .daycard.soon{opacity:.6}
+  .daycard .badge{background:#2b3554;color:var(--muted);font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px}
+  .daynote{color:var(--accent);font-size:13px;margin:0 2px 12px;min-height:18px}
+
   footer{text-align:center;color:var(--muted);font-size:12px;padding:8px 14px 0;line-height:1.7}
   .err{background:rgba(255,107,107,.12);border:1px solid var(--bad);color:#ffd7d7;padding:12px;border-radius:12px;font-size:14px}
 </style>
@@ -145,7 +162,7 @@
     <h1>ياباني <span>بالصوت</span> 🎧</h1>
     <button id="installBtn" hidden>⬇ ثبّت التطبيق</button>
   </div>
-  <div class="tabs">
+  <div class="tabs" id="tabs" hidden>
     <button class="tab on" id="tabList">الكلمات</button>
     <button class="tab" id="tabQuiz">أسئلة</button>
     <button class="tab" id="tabSpeak">قولها 🎤</button>
@@ -153,6 +170,16 @@
 </header>
 
 <main>
+  <section id="viewDays">
+    <p class="hint">اختار اليوم اللي عايز تذاكره</p>
+    <div id="dayList"></div>
+    <p class="daynote" id="dayNote"></p>
+  </section>
+
+  <div id="dayWrap" hidden>
+  <button class="back" id="backBtn">← كل الأيام</button>
+  <p class="daytitle" id="dayTitle"></p>
+
   <section id="viewList">
     <p class="hint">دوس ▶ عشان تسمع، وكرّر بصوت عالي. كل كلمة معاها جملة وأصوات الشخصيات ومقاطع الأنمي.</p>
     <div id="list"></div>
@@ -184,9 +211,10 @@
       <p class="spk-note">الوضع ده محتاج نت، لأنه بيفهم كلامك من مايك التليفون. باقي التطبيق شغال من غير نت.</p>
     </div>
   </section>
+  </div>
 
   <footer id="foot">
-    الكلمات في <span class="jp">words.json</span>، والأصوات في <span class="jp">media.js</span>.<br>
+    الكلمات في <span class="jp">days.json</span>، والأصوات في <span class="jp">media.js</span>.<br>
     <span id="offlineNote"></span>
     <div id="installHint" style="margin-top:10px">مش لاقي زرار التثبيت؟ افتح اللينك في كروم، وبعدين ⋮ ← «إضافة إلى الشاشة الرئيسية».</div>
   </footer>
@@ -212,6 +240,8 @@
 <script>
 const $ = (s) => document.querySelector(s);
 let WORDS = [];
+let DAYS = [];
+let curDay = null;
 let audio = new Audio();
 
 /* الأصوات محفوظة كـ base64، ولو مفيش مفتاح بنستخدمه كمسار ملف عادي */
@@ -570,6 +600,7 @@ $('#spkNext').addEventListener('click', spkNew);
 
 /* ---------------- التنقل ---------------- */
 function show(which){
+  if(!curDay) return;
   ['list','quiz','speak'].forEach((v) => {
     $('#view' + v.charAt(0).toUpperCase() + v.slice(1)).hidden = (v !== which);
     $('#tab' + v.charAt(0).toUpperCase() + v.slice(1)).classList.toggle('on', v === which);
@@ -585,19 +616,87 @@ $('#nextBtn').addEventListener('click', newQuestion);
 $('#confirmBtn').addEventListener('click', confirmListen);
 $('#replayBtn').addEventListener('click', () => playWord(current));
 
-/* ---------------- تحميل الكلمات ---------------- */
-fetch('words.json?v=' + Date.now())
-  .then((r) => { if(!r.ok) throw new Error(r.status); return r.json(); })
-  .then((data) => {
-    WORDS = (data.words || []).filter(w => w && w.jp);
-    if(!WORDS.length) throw new Error('empty');
+/* ---------------- الأيام ---------------- */
+const loaded = {};
+function loadScript(src){
+  if(loaded[src]) return loaded[src];
+  loaded[src] = new Promise((res, rej) => {
+    const s = document.createElement('script');
+    s.src = src;
+    s.onload = () => res();
+    s.onerror = () => rej(new Error(src));
+    document.head.appendChild(s);
+  });
+  return loaded[src];
+}
+
+function renderDays(){
+  const box = $('#dayList');
+  box.innerHTML = '';
+  DAYS.forEach((d) => {
+    const soon = d.ready === false;
+    const b = document.createElement('button');
+    b.className = 'daycard' + (soon ? ' soon' : '');
+    const n = (d.words || []).length;
+    b.innerHTML = `<div><div class="dt">${esc(d.title)}${soon ? '<span class="badge">بيتجهز</span>' : ''}</div>
+      <div class="ds">${soon ? 'الكلمات والمقاطع لسه بتتجهز' : n + ' كلمة'}</div></div>
+      <div class="da">‹</div>`;
+    b.addEventListener('click', () => {
+      if(soon){ $('#dayNote').textContent = 'اليوم ده لسه بيتجهز، هتلاقيه هنا قريب.'; return; }
+      location.hash = '#/d' + d.id;
+    });
+    box.appendChild(b);
+  });
+}
+
+function showDays(){
+  curDay = null;
+  WORDS = [];
+  $('#dayWrap').hidden = true;
+  $('#viewDays').hidden = false;
+  $('#tabs').hidden = true;
+  $('#dayNote').textContent = '';
+  renderDays();
+}
+
+async function openDay(id){
+  const d = DAYS.find((x) => String(x.id) === String(id));
+  if(!d || d.ready === false){ location.hash = '#/'; return; }
+  if(!curDay || curDay.id !== d.id){
+    for(const f of (d.files || [])){ try { await loadScript(f); } catch(e) {} }
+    curDay = d;
+    WORDS = (d.words || []).filter((w) => w && w.jp);
+    score = 0; asked = 0; current = null; locked = false; picked = null;
+    spkWord = null; spkOk = 0; spkTries = 0;
+    $('#dayTitle').textContent = d.title + ' · ' + WORDS.length + ' كلمة';
     renderList();
     newQuestion();
-    if(location.hash === '#quiz') show('quiz');
-    if(location.hash === '#speak') show('speak');
+    spkNew();
+    show('list');
+  }
+  $('#viewDays').hidden = true;
+  $('#dayWrap').hidden = false;
+  $('#tabs').hidden = false;
+  window.scrollTo(0, 0);
+}
+
+function route(){
+  const m = (location.hash || '').match(/^#\/d(\d+)(?:\/(list|quiz|speak))?/);
+  if(m){ openDay(m[1]).then(() => { if(m[2]) show(m[2]); }); } else showDays();
+}
+window.addEventListener('hashchange', route);
+$('#backBtn').addEventListener('click', () => { location.hash = '#/'; });
+
+/* ---------------- تحميل الأيام ---------------- */
+fetch('days.json?v=' + Date.now())
+  .then((r) => { if(!r.ok) throw new Error(r.status); return r.json(); })
+  .then((data) => {
+    DAYS = (data.days || []).filter((d) => d && d.id);
+    if(!DAYS.length) throw new Error('empty');
+    route();
   })
   .catch(() => {
-    $('#list').innerHTML = '<div class="err">مش لاقي ملف الكلمات (words.json). جرّب تحديث الصفحة.</div>';
+    $('#dayList').innerHTML = '<div class="err">مش لاقي ملف الأيام (days.json). جرّب تحديث الصفحة.</div>';
   });
 
 /* ---------------- PWA ---------------- */
