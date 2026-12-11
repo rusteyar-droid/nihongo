@@ -1,10 +1,11 @@
 /* Service worker: يخزّن كل حاجة عشان التطبيق يفتح من غير نت */
-const VERSION = 'nihongo-v9';
+const VERSION = 'nihongo-v10';
 
 const ASSETS = [
   './',
   './index.html',
   './manifest.json',
+  './days.json',
   './words.json',
   './media.js',
   './w.js',
