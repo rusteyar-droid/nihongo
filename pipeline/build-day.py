@@ -84,10 +84,12 @@ def build(spec):
     # append assets before closing bracket of ASSETS
     idx = sw.index('const ASSETS = [')
     end = sw.index('];', idx)
-    body = sw[idx:end]
+    body = sw[idx:end].rstrip()
+    if not body.endswith(','):
+        body += ','
     for n in names:
         if f"'./{n}'" not in body:
-            body = body.rstrip() + f"\n  './{n}',"
+            body = body + f"\n  './{n}',"
     sw = sw[:idx] + body + "\n" + sw[end:]
     open(f'{SITE}/sw.js', 'w').write(sw)
     print(json.dumps({'files': names, 'version': ver, 'words': len(words)}, ensure_ascii=False))
