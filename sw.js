@@ -1,5 +1,5 @@
 /* Service worker: يخزّن كل حاجة عشان التطبيق يفتح من غير نت */
-const VERSION = 'nihongo-v12';
+const VERSION = 'nihongo-v13';
 
 const ASSETS = [
   './',
@@ -31,7 +31,7 @@ const ASSETS = [
   './d2_4.js',
   './d2_5.js',
   './d2_6.js',
-  './d2_7.js'
+  './d2_7.js',
   './d3_1.js',
   './d3_2.js',
   './d3_3.js',
