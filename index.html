@@ -227,7 +227,7 @@
 
   <footer id="foot">
     الكلمات في <span class="jp">days.json</span>، والأصوات في <span class="jp">media.js</span>.<br>
-    <span id="offlineNote"></span>
+    <span id="offlineNote"></span> · <span id="verNote"></span>
     <div id="installHint" style="margin-top:10px">مش لاقي زرار التثبيت؟ افتح اللينك في كروم، وبعدين ⋮ ← «إضافة إلى الشاشة الرئيسية».</div>
   </footer>
 </main>
@@ -766,6 +766,8 @@ fetch('days.json?v=' + Date.now())
   .then((data) => {
     DAYS = (data.days || []).filter((d) => d && d.id);
     if(!DAYS.length) throw new Error('empty');
+    const vn = document.getElementById('verNote');
+    if(vn) vn.textContent = 'الإصدار ' + (data.ver || '—');
     route();
   })
   .catch(() => {
