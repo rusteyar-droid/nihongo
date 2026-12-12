@@ -1,5 +1,5 @@
 /* Service worker: يخزّن كل حاجة عشان التطبيق يفتح من غير نت */
-const VERSION = 'nihongo-v29';
+const VERSION = 'nihongo-v30';
 
 const ASSETS = [
   './',
@@ -108,11 +108,11 @@ self.addEventListener('fetch', (e) => {
   if (url.origin !== self.location.origin) return;
 
   const isDoc = req.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('/index.html');
-  const isWords = url.pathname.endsWith('/words.json');
+  const isWords = url.pathname.endsWith('/words.json') || url.pathname.endsWith('/days.json');
 
   // الصفحة والكلمات: هات الجديد من النت لو فيه نت، وارجع للكاش لو مفيش
   if (isDoc || isWords) {
-    const key = isWords ? './words.json' : './index.html';
+    const key = url.pathname.endsWith('/days.json') ? './days.json' : (url.pathname.endsWith('/words.json') ? './words.json' : './index.html');
     e.respondWith(
       fetch(req)
         .then((res) => {
