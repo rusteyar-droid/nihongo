@@ -1,5 +1,5 @@
 /* Service worker: يخزّن كل حاجة عشان التطبيق يفتح من غير نت */
-const VERSION = 'nihongo-v35';
+const VERSION = 'nihongo-v36';
 
 const ASSETS = [
   './',
@@ -99,6 +99,29 @@ const ASSETS = [
   './d6v_14.js',
   './d6v_15.js',
   './d6v_16.js',
+  './d7_1.js',
+  './d7v_1.js',
+  './d7v_2.js',
+  './d7v_3.js',
+  './d7v_4.js',
+  './d7v_5.js',
+  './d7v_6.js',
+  './d7v_7.js',
+  './d7v_8.js',
+  './d7v_9.js',
+  './d7v_10.js',
+  './d7v_11.js',
+  './d7v_12.js',
+  './d7v_13.js',
+  './d7v_14.js',
+  './d7v_15.js',
+  './d7v_16.js',
+  './d7v_17.js',
+  './d7v_18.js',
+  './d7v_19.js',
+  './d7v_20.js',
+  './d7v_21.js',
+  './d7v_22.js',
 ];
 
 self.addEventListener('install', (e) => {
