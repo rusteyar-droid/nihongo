@@ -1,5 +1,5 @@
 /* Service worker: يخزّن كل حاجة عشان التطبيق يفتح من غير نت */
-const VERSION = 'nihongo-v71';
+const VERSION = 'nihongo-v72';
 
 const ASSETS = [
   './',
@@ -348,6 +348,8 @@ const ASSETS = [
   './d21v_21.js',
   './d21v_22.js',
   './d21v_23.js',
+  './d21v_24.js',
+  './d21v_25.js',
 ];
 
 self.addEventListener('install', (e) => {
