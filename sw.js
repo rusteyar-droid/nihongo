@@ -1,5 +1,5 @@
 /* Service worker: يخزّن كل حاجة عشان التطبيق يفتح من غير نت */
-const VERSION = 'nihongo-v83';
+const VERSION = 'nihongo-v84';
 
 const ASSETS = [
   './',
